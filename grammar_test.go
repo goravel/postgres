@@ -375,6 +375,20 @@ func (s *GrammarSuite) TestCompileJsonColumnsUpdate() {
 			},
 		},
 		{
+			name:   "update json column with double quote in path",
+			values: map[string]any{`data->a"b`: "quote value"},
+			expectedValues: []map[string]any{
+				{"data": databasedb.Raw("jsonb_set(?,?,?)", databasedb.Raw(`"data"::jsonb`), `{"a\"b"}`, `"quote value"`)},
+			},
+		},
+		{
+			name:   "update json column with backslash in path",
+			values: map[string]any{`data->a\b`: "backslash value"},
+			expectedValues: []map[string]any{
+				{"data": databasedb.Raw("jsonb_set(?,?,?)", databasedb.Raw(`"data"::jsonb`), `{"a\\b"}`, `"backslash value"`)},
+			},
+		},
+		{
 			name:   "update multiple json columns",
 			values: map[string]any{"data->details": "details value", "data->info": "info value"},
 			expectedValues: []map[string]any{
