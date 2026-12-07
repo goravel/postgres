@@ -310,6 +310,10 @@ func (r *Grammar) CompileJsonColumnsUpdate(values map[string]any) (map[string]an
 		if strings.Contains(key, "->") {
 			segments := strings.Split(key, "->")
 			column := segments[0]
+			for i := 1; i < len(segments); i++ {
+				segments[i] = strings.ReplaceAll(segments[i], `\`, `\\`)
+				segments[i] = strings.ReplaceAll(segments[i], `"`, `\"`)
+			}
 			path := "{" + strings.Join(r.wrap.JsonPathAttributes(segments[1:], `"`), ",") + "}"
 
 			binding, err := json.Marshal(value)
