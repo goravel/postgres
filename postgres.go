@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"fmt"
+	"net/url"
 
 	"github.com/goravel/framework/contracts/config"
 	"github.com/goravel/framework/contracts/database"
@@ -93,8 +94,9 @@ func dsn(fullConfig contracts.FullConfig) string {
 		return ""
 	}
 
-	return fmt.Sprintf("postgres://%s:%s@%s:%d/%s?sslmode=%s&timezone=%s&search_path=%s",
-		fullConfig.Username, fullConfig.Password, fullConfig.Host, fullConfig.Port, fullConfig.Database, fullConfig.Sslmode, fullConfig.Timezone, fullConfig.Schema)
+	// Credentials are escaped: an "@" or a "#" in a password would otherwise cut the URL.
+	return fmt.Sprintf("postgres://%s@%s:%d/%s?sslmode=%s&timezone=%s&search_path=%s",
+		url.UserPassword(fullConfig.Username, fullConfig.Password), fullConfig.Host, fullConfig.Port, fullConfig.Database, fullConfig.Sslmode, fullConfig.Timezone, fullConfig.Schema)
 }
 
 func fullConfigToDialector(fullConfig contracts.FullConfig) gorm.Dialector {
